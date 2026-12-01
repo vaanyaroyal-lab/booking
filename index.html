@@ -866,8 +866,9 @@ function pullFromCloud() {
     .then(r => r.json())
     .then(data => {
       if (data.catalog && data.catalog.length) state.catalog = data.catalog;
-      if (data.bookings) state.bookings = data.bookings;
-      if (data.holidays) state.holidays = data.holidays;
+           const normDate = (v) => (typeof v === "string" && v.includes("GMT")) ? new Date(v).toLocaleDateString("en-CA") : String(v || "").slice(0, 10);
+     if (data.bookings) state.bookings = data.bookings.map(b => ({ ...b, eventDate: normDate(b.eventDate), returnDate: normDate(b.returnDate) }));
+     if (data.holidays) state.holidays = data.holidays.map(h => normDate(h));
       saveLocal();
       renderCatalog();
       renderCalendar();
