@@ -265,7 +265,7 @@
   <div id="adminView" class="hidden">
     <div class="card" id="adminLoginBox">
       <div class="step-title">🔐 Login Admin VA Anya Royal Florist</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Masukkan PIN Admin untuk mengelola pesanan, stok katalog, foto produk, dan koneksi Google Sheets. (PIN default: <strong>21222324</strong>)</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Masukkan PIN Admin untuk mengelola pesanan, stok katalog, foto produk, dan koneksi Google Sheets. </p>
       <div style="display:flex;gap:10px;max-width:340px;">
         <input type="password" id="adminPinInput" placeholder="Masukkan PIN" />
         <button type="button" class="btn-sm btn-save" onclick="loginAdmin()">Masuk</button>
@@ -505,10 +505,12 @@ function renderCalendar() {
   for (let d = 1; d <= totalDays; d++) {
     const dateStr = `${state.calYear}-${String(state.calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const isHol = state.holidays.includes(dateStr);
-    const rem = item ? getRemainingStock(item.code, dateStr) : 1;
+        const dayBookings = state.bookings.filter(b => b.status !== "Ditolak" && String(b.eventDate || "").slice(0, 10) === dateStr);
+    const rem = item ? getRemainingStock(item.code, dateStr) : Math.max(0, 10 - dayBookings.reduce((s, b) => s + Number(b.qty || 1), 0));
     let cls = "cal-cell";
-    if (isHol || rem <= 0) cls += " full";
-    else if (item && rem < item.stock) cls += " limited";
+    if (isHol || (item && rem <= 0) || (!item && dayBookings.length >= 5)) cls += " full";
+    else if ((item && rem < item.stock) || (!item && dayBookings.length > 0)) cls += " limited";
+
     if (state.pickedDate === dateStr) cls += " picked";
     html += `<div class="${cls}" onclick="pickDate('${dateStr}', ${isHol || rem <= 0})">${d}</div>`;
   }
