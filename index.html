@@ -491,12 +491,25 @@ function changeMonth(delta) {
   renderCalendar();
 }
 
+function renderCalendar() {function parseAnyDate(v) {
+  if (!v) return "";
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  return s.slice(0, 10);
+}
+
 function renderCalendar() {
   const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   document.getElementById("calMonthLabel").textContent = `${months[state.calMonth]} ${state.calYear}`;
   const days = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
   let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join("");
-
   const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
   const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
   const item = state.catalog.find(c => c.code === state.selectedCode);
@@ -504,17 +517,20 @@ function renderCalendar() {
   for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
   for (let d = 1; d <= totalDays; d++) {
     const dateStr = `${state.calYear}-${String(state.calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isHol = state.holidays.includes(dateStr);
-        const dayBookings = state.bookings.filter(b => b.status !== "Ditolak" && String(b.eventDate || "").slice(0, 10) === dateStr);
-    const rem = item ? getRemainingStock(item.code, dateStr) : Math.max(0, 10 - dayBookings.reduce((s, b) => s + Number(b.qty || 1), 0));
+    const isHol = state.holidays.some(h => parseAnyDate(h) === dateStr);
+    const dayBookings = state.bookings.filter(b => b.status !== "Ditolak" && parseAnyDate(b.eventDate) === dateStr);
+    const itemBooked = item ? dayBookings.filter(b => b.code === item.code).reduce((s, b) => s + Number(b.qty || 1), 0) : 0;
+    const rem = item ? Math.max(0, Number(item.stock) - itemBooked) : Math.max(0, 10 - dayBookings.reduce((s, b) => s + Number(b.qty || 1), 0));
     let cls = "cal-cell";
     if (isHol || (item && rem <= 0) || (!item && dayBookings.length >= 5)) cls += " full";
-    else if ((item && rem < item.stock) || (!item && dayBookings.length > 0)) cls += " limited";
-
-    if (state.pickedDate === dateStr) cls += " picked";
-    html += `<div class="${cls}" onclick="pickDate('${dateStr}', ${isHol || rem <= 0})">${d}</div>`;
+    else if ((item && rem < Number(item.stock)) || (!item && dayBookings.length > 0)) cls += " limited";
+    if (state.selectedDate === dateStr) cls += " selected";
+    const bgStyle = cls.includes("full") ? "background:#fee2e2;color:#991b1b;border-color:#fca5a5;font-weight:700;" : (cls.includes("limited") ? "background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700;" : "");
+    html += `<div class="${cls}" style="${bgStyle}" onclick="selectDate('${dateStr}')">${d}</div>`;
   }
   document.getElementById("calGrid").innerHTML = html;
+}
+
 }
 
 function pickDate(dateStr, blocked) {
