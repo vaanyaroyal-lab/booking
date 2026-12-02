@@ -105,12 +105,12 @@
     .cal-day-name { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
     .cal-cell {
       padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); font-size: 13px;
-      font-weight: 700; cursor: pointer; background: #fff;
+      font-weight: 700; cursor: pointer; background: #fff; transition: 0.15s;
     }
     .cal-cell.empty { border: none; background: transparent; cursor: default; }
-    .cal-cell.holiday, .cal-cell.full { background: var(--danger-soft); color: var(--danger); text-decoration: line-through; cursor: not-allowed; }
-    .cal-cell.limited { background: var(--gold-soft); color: var(--gold); }
-    .cal-cell.picked { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-cell.holiday, .cal-cell.full { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; text-decoration: line-through; cursor: not-allowed; }
+    .cal-cell.limited { background: var(--gold-soft); color: var(--gold); border-color: #fcd34d; }
+    .cal-cell.picked { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; text-decoration: none; }
     .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; margin-top: 10px; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .lg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -127,790 +127,761 @@
       border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px;
     }
     .btn-primary:hover { background: var(--primary-light); }
-    .hidden { display: none !important; }
-    /* Admin Styles */
-    .admin-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .sub-btn { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .sub-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .admin-item-row {
-      display: grid; grid-template-columns: 76px 1fr 110px 90px auto; gap: 12px; align-items: center;
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #fff;
-    }
-    @media (max-width: 720px) { .admin-item-row { grid-template-columns: 64px 1fr; } }
-    .admin-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
-    .btn-sm { padding: 7px 11px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-save { background: var(--primary); color: #fff; }
-    .btn-del { background: var(--danger-soft); color: var(--danger); }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .booking-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fff; }
-    .badge-status { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-    .st-pending { background: #fef3c7; color: #b45309; }
-    .st-dp { background: #dbeafe; color: #1d4ed8; }
-    .st-lunas { background: #dcfce7; color: #15803d; }
+    .btn-sm { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-del { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .booking-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fff; }
+    .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .st-wait { background: #fef3c7; color: #92400e; }
+    .st-dp { background: #dbeafe; color: #1e40af; }
+    .st-paid { background: #dcfce7; color: #166534; }
+    .st-reject { background: #fee2e2; color: #991b1b; }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
-      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2); z-index: 999;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 9999; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-<div class="container">
-  <div class="hero">
-    <span class="badge-top">SELF-SERVICE BOOKING</span>
-    <h1>VA Anya Royal Florist</h1>
-    <p>Helping You Deliver With Our Love • WA Admin: 0822-1625-0688</p>
-    <div class="status-pill"><span class="dot"></span><span id="syncStatus">Jadwal & Katalog Aktif (Siap Booking)</span></div>
-  </div>
-
-  <div class="nav-tabs">
-    <button class="nav-btn active" id="tabClientBtn" onclick="switchMainTab('client')">📅 Booking Jadwal</button>
-    <button class="nav-btn" id="tabAdminBtn" onclick="switchMainTab('admin')">🔐 Panel Admin</button>
-  </div>
-
-  <!-- VIEW CLIENT -->
-  <div id="clientView">
-    <div class="card">
-      <div class="step-title"><span class="step-num">1</span> Pilih Paket & Layanan</div>
-      <div class="cat-bar" id="catBar"></div>
-      <div class="catalog-grid" id="catalogGrid"></div>
+  <div class="container">
+    <div class="hero">
+      <span class="badge-top">SELF-SERVICE BOOKING</span>
+      <h1>VA Anya Royal Florist</h1>
+      <p>Helping You Deliver With Our Love • WA Admin: 0822-1625-0688</p>
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="syncStatus">Memuat jadwal & katalog...</span>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="step-title"><span class="step-num">2</span> Pilih Tanggal Acara & Jumlah Unit</div>
-      <div class="form-grid">
-        <div>
-          <div class="cal-header">
-            <button type="button" class="btn-copy" onclick="changeMonth(-1)">◀ Prev</button>
-            <strong id="calMonthLabel"></strong>
-            <button type="button" class="btn-copy" onclick="changeMonth(1)">Next ▶</button>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div class="legend">
-            <span><i class="lg-dot" style="background:#fff;border:1px solid #cbd5e1"></i> Tersedia</span>
-            <span><i class="lg-dot" style="background:#fef3c7"></i> Terbatas</span>
-            <span><i class="lg-dot" style="background:#fee2e2"></i> Penuh / Libur</span>
-          </div>
+    <div class="nav-tabs">
+      <button type="button" class="nav-btn active" id="tabBookingBtn" onclick="switchMainTab('booking')">📅 Booking Jadwal</button>
+      <button type="button" class="nav-btn" id="tabAdminBtn" onclick="switchMainTab('admin')">🔐 Panel Admin</button>
+    </div>
+
+    <!-- HALAMAN BOOKING PELANGGAN -->
+    <div id="bookingView">
+      <div class="card">
+        <div class="step-title"><span class="step-num">1</span> Pilih Paket & Layanan</div>
+        <div class="cat-bar" id="catBar"></div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="step-title"><span class="step-num">2</span> Pilih Tanggal Acara & Jumlah Unit</div>
+        <div class="cal-header">
+          <button type="button" class="btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
+          <strong id="calMonthLabel"></strong>
+          <button type="button" class="btn-sm" onclick="changeMonth(1)">Next ▶</button>
         </div>
-        <div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend">
+          <span><i class="lg-dot" style="background:#fff;border:1px solid #cbd5e1;"></i> Tersedia</span>
+          <span><i class="lg-dot" style="background:#fef3c7;border:1px solid #fcd34d;"></i> Terbatas</span>
+          <span><i class="lg-dot" style="background:#fee2e2;border:1px solid #fca5a5;"></i> Penuh / Libur</span>
+          <span><i class="lg-dot" style="background:#14532d;"></i> Tanggal Dipilih</span>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
           <div class="form-group">
             <label>Tanggal Acara / Ambil Terpilih</label>
-            <input type="text" id="pickedDateDisplay" readonly placeholder="Klik tanggal pada kalender" />
+            <input type="text" id="pickedDateInput" readonly placeholder="Klik tanggal pada kalender di atas" />
           </div>
           <div class="form-group">
             <label>Tanggal Pengembalian Barang (Maks. H+2)</label>
             <input type="date" id="returnDateInput" />
           </div>
-          <div class="form-group">
-            <label>Jumlah Pesanan (Unit) — <span id="availInfo" style="color:var(--primary)">Pilih item dulu</span></label>
-            <div class="qty-box">
-              <button type="button" class="qty-btn" onclick="updateQty(-1)">−</button>
-              <span class="qty-val" id="qtyDisplay">1</span>
-              <button type="button" class="qty-btn" onclick="updateQty(1)">+</button>
-            </div>
+        </div>
+
+        <div class="form-group" style="margin-top:4px;">
+          <label id="qtyHintLabel">Jumlah Pesanan (Unit) — Pilih item dulu</label>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-val" id="qtyVal">1</span>
+            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="step-title"><span class="step-num">3</span> Data Pemesan & Detail Pesanan</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nama Lengkap Pemesan *</label>
+            <input type="text" id="custName" placeholder="Contoh: Siti Rahmawati" />
+          </div>
+          <div class="form-group">
+            <label>Nomor WhatsApp Aktif *</label>
+            <input type="tel" id="custPhone" placeholder="Contoh: 081234567890" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Catatan Tambahan (Tema Warna / Jenis & Warna Mobil / Alamat)</label>
+          <textarea id="custNote" rows="2" placeholder="Tuliskan request warna pita/bunga, tipe mobil pengantin, atau alamat kirim..."></textarea>
+        </div>
+
+        <div class="summary-box">
+          <div class="sum-row"><span>Paket Terpilih:</span><strong id="sumItemName">-</strong></div>
+          <div class="sum-row"><span>Harga Satuan × Jumlah:</span><span id="sumUnitCalc">Rp 0 × 1</span></div>
+          <div class="sum-row"><span>Subtotal Sewa / Jasa:</span><strong id="sumSubtotal">Rp 0</strong></div>
+          <div class="sum-row"><span>Uang Jaminan Box Seserahan (Rp 100.000/box - Kembali):</span><strong id="sumDeposit">Rp 0</strong></div>
+          <div class="sum-row total"><span>Total Tagihan Keseluruhan:</span><span id="sumTotal">Rp 0</span></div>
+          <div class="sum-row dp"><span>Minimal DP Wajib (40%):</span><span id="sumDp">Rp 0</span></div>
+          <div class="sum-row" style="margin-top:6px;"><span>Batas Pelunasan (H-3 / Saat Ambil):</span><strong id="sumDueDate">-</strong></div>
+        </div>
+
+        <div class="bank-cards">
+          <div class="bank-card">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;">BANK MUAMALAT (a.n. Rafika Dewi)</div>
+              <strong style="font-size:15px;">3520017967</strong>
+            </div>
+            <button type="button" class="btn-copy" onclick="copyText('3520017967')">Salin</button>
+          </div>
+          <div class="bank-card">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;">SEABANK (a.n. Rafika Dewi)</div>
+              <strong style="font-size:15px;">901497211845</strong>
+            </div>
+            <button type="button" class="btn-copy" onclick="copyText('901497211845')">Salin</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="submitBooking()">✅ Kunci Jadwal & Konfirmasi DP via WhatsApp</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="step-title"><span class="step-num">3</span> Data Pemesan & Detail Pesanan</div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Nama Lengkap Pemesan *</label>
-          <input type="text" id="custName" placeholder="Contoh: Dinda & Raka" />
-        </div>
-        <div class="form-group">
-          <label>Nomor WhatsApp Aktif *</label>
-          <input type="tel" id="custWa" placeholder="Contoh: 081234567890" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label id="dynamicNoteLabel">Catatan Tambahan (Tema Warna / Jenis & Warna Mobil / Alamat)</label>
-        <textarea id="custNote" rows="2" placeholder="Tuliskan detail warna bunga/pita, jenis & warna mobil (jika dekor mobil), atau jam pengambilan..."></textarea>
+    <!-- HALAMAN LOGIN & PANEL ADMIN -->
+    <div id="adminView" class="hidden">
+      <div class="card" id="adminLoginCard" style="max-width:420px;margin:20px auto;text-align:center;">
+        <h3 style="margin-bottom:6px;">🔐 Login Admin VA Anya Royal Florist</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Masukkan PIN Admin untuk mengelola pesanan, stok katalog, foto produk, dan koneksi Google Sheets.</p>
+        <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:10px;" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        <button type="button" class="btn-primary" onclick="loginAdmin()">Masuk</button>
       </div>
 
-      <div class="summary-box">
-        <div class="sum-row"><span>Paket Terpilih:</span><strong id="sumItemName">-</strong></div>
-        <div class="sum-row"><span>Harga Satuan × Jumlah:</span><span id="sumUnitCalc">Rp 0 × 1</span></div>
-        <div class="sum-row"><span>Subtotal Sewa / Jasa:</span><strong id="sumSubtotal">Rp 0</strong></div>
-        <div class="sum-row" id="depositRow"><span>Uang Jaminan Box Seserahan (Rp 100.000/box - Kembali):</span><strong id="sumDeposit">Rp 0</strong></div>
-        <div class="sum-row total"><span>Total Tagihan Keseluruhan:</span><span id="sumTotal">Rp 0</span></div>
-        <div class="sum-row dp"><span>Minimal DP Wajib (40%):</span><span id="sumDp">Rp 0</span></div>
-        <div class="sum-row" style="margin-top:6px;font-size:12px;color:#475569;"><span>Batas Pelunasan (H-3 / Saat Ambil):</span><strong id="sumDueDate">-</strong></div>
-      </div>
+      <div id="adminDashboard" class="hidden">
+        <div class="admin-tabs">
+          <button type="button" class="cat-pill active" id="admTabCatalogBtn" onclick="switchAdminTab('catalog')">📦 Kelola Stok & Foto Katalog</button>
+          <button type="button" class="cat-pill" id="admTabBookingsBtn" onclick="switchAdminTab('bookings')">📋 Daftar Booking (<span id="bookingCountBadge">0</span>)</button>
+          <button type="button" class="cat-pill" id="admTabCloudBtn" onclick="switchAdminTab('cloud')">☁ Koneksi Google Sheets & Libur</button>
+        </div>
 
-      <div class="bank-cards">
-        <div class="bank-card">
-          <div>
-            <div style="font-size:11px;color:var(--muted);font-weight:700;">BANK MUAMALAT (a.n. Rafika Dewi)</div>
-            <strong style="font-size:15px;">3520017967</strong>
+        <!-- TAB ADMIN 1: KATALOG -->
+        <div id="admCatalogPanel">
+          <div class="card">
+            <div class="step-title">➕ Tambah Produk / Paket Katalog Baru</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Kode Katalog</label>
+                <input type="text" id="newCode" placeholder="Contoh: SES-05" />
+              </div>
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="newCat">
+                  <option value="Box Seserahan">Box Seserahan</option>
+                  <option value="Dekor Bunga Mobil">Dekor Bunga Mobil</option>
+                  <option value="Papan Bunga">Papan Bunga</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Paket / Produk</label>
+                <input type="text" id="newName" placeholder="Contoh: Acrylic Gold Premium" />
+              </div>
+              <div class="form-group">
+                <label>Harga Sewa / Jasa (Rp)</label>
+                <input type="number" id="newPrice" placeholder="55000" />
+              </div>
+              <div class="form-group">
+                <label>Jumlah Stok Unit</label>
+                <input type="number" id="newStock" value="1" min="1" />
+              </div>
+              <div class="form-group">
+                <label>Link Foto Produk (URL Gambar) atau Pilih File</label>
+                <input type="text" id="newImgUrl" placeholder="https://..." style="margin-bottom:6px;" />
+                <input type="file" id="newImgFile" accept="image/*" />
+              </div>
+            </div>
+            <button type="button" class="btn-primary" onclick="addNewCatalogItem()">+ Tambahkan ke Katalog</button>
           </div>
-          <button type="button" class="btn-copy" onclick="copyText('3520017967')">Salin</button>
-        </div>
-        <div class="bank-card">
-          <div>
-            <div style="font-size:11px;color:var(--muted);font-weight:700;">SEABANK (a.n. Rafika Dewi)</div>
-            <strong style="font-size:15px;">901497211845</strong>
+
+          <div class="card">
+            <div class="step-title">📦 Update Stok, Harga & Gambar Katalog</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Ubah angka stok, harga, atau link foto produk pada masing-masing baris, lalu klik <strong>Simpan</strong>.</p>
+            <div id="adminCatalogList"></div>
           </div>
-          <button type="button" class="btn-copy" onclick="copyText('901497211845')">Salin</button>
+        </div>
+
+        <!-- TAB ADMIN 2: DAFTAR BOOKING -->
+        <div id="admBookingsPanel" class="hidden">
+          <div class="card">
+            <div class="step-title">📋 Daftar Pesanan Masuk & Tagihan Pelunasan</div>
+            <div id="adminBookingsList"></div>
+          </div>
+        </div>
+
+        <!-- TAB ADMIN 3: CLOUD & LIBUR -->
+        <div id="admCloudPanel" class="hidden">
+          <div class="card">
+            <div class="step-title">☁ Sinkronisasi Google Sheets (Google Apps Script)</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tempel URL Web App dari Google Apps Script Anda agar stok, foto, dan pesanan tersinkronisasi otomatis lintas perangkat.</p>
+            <div class="form-group">
+              <label>URL Google Apps Script Web App</label>
+              <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm btn-ok" onclick="saveGasUrl()">Simpan & Sinkronkan Sekarang</button>
+              <button type="button" class="btn-sm" style="background:#e2e8f0;" onclick="pullFromCloud()">Tarik Data Terbaru</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="step-title">🚫 Atur Tanggal Libur / Tutup Toko</div>
+            <div style="display:flex;gap:8px;max-width:360px;margin-bottom:10px;">
+              <input type="date" id="holidayInput" />
+              <button type="button" class="btn-sm btn-del" onclick="addHoliday()">Tutup Tanggal</button>
+            </div>
+            <div id="holidayList" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
         </div>
       </div>
-
-      <button type="button" class="btn-primary" onclick="submitBooking()">✅ Kunci Jadwal & Konfirmasi DP via WhatsApp</button>
     </div>
   </div>
 
-  <!-- VIEW ADMIN -->
-  <div id="adminView" class="hidden">
-    <div class="card" id="adminLoginBox">
-      <div class="step-title">🔐 Login Admin VA Anya Royal Florist</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Masukkan PIN Admin untuk mengelola pesanan, stok katalog, foto produk, dan koneksi Google Sheets. </p>
-      <div style="display:flex;gap:10px;max-width:340px;">
-        <input type="password" id="adminPinInput" placeholder="Masukkan PIN" />
-        <button type="button" class="btn-sm btn-save" onclick="loginAdmin()">Masuk</button>
-      </div>
-    </div>
+  <div class="toast" id="toast"></div>
 
-    <div id="adminDashboard" class="hidden">
-      <div class="admin-subtabs">
-        <button class="sub-btn active" id="subStockBtn" onclick="switchAdminSub('stock')">📦 Kelola Stok & Foto Katalog</button>
-        <button class="sub-btn" id="subOrderBtn" onclick="switchAdminSub('orders')">📋 Daftar Booking (<span id="orderCountBadge">0</span>)</button>
-        <button class="sub-btn" id="subCloudBtn" onclick="switchAdminSub('cloud')">☁️ Koneksi Google Sheets & Libur</button>
-      </div>
+  <script>
+    const ADMIN_WA = "6282216250688";
+    const ADMIN_PIN = "21222324";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwWHjfPqlfpo8yNMZz3LzCYnf8Yr0o7X6oiVydRJg-Hj6XhKXIwRAs4zqplGm7zyO4/exec";
 
-      <!-- SUB: STOK & FOTO -->
-      <div id="adminStockPanel">
-        <div class="card">
-          <div class="step-title">➕ Tambah Produk / Paket Katalog Baru</div>
-          <div class="form-grid">
-            <div class="form-group"><label>Kode Katalog</label><input type="text" id="newCode" placeholder="Contoh: CAT-901" /></div>
-            <div class="form-group"><label>Kategori</label>
-              <select id="newCat">
-                <option value="Box Seserahan">Box Seserahan</option>
-                <option value="Dekor Bunga Mobil">Dekor Bunga Mobil</option>
-                <option value="Papan Bunga">Papan Bunga</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Nama Paket / Produk</label><input type="text" id="newName" placeholder="Contoh: Acrylic Gold Premium" /></div>
-            <div class="form-group"><label>Harga Sewa / Jasa (Rp)</label><input type="number" id="newPrice" placeholder="50000" /></div>
-            <div class="form-group"><label>Jumlah Stok Unit</label><input type="number" id="newStock" value="1" min="0" /></div>
-            <div class="form-group"><label>Upload Foto Produk (Dari HP/Laptop)</label><input type="file" id="newImgFile" accept="image/*" /></div>
-          </div>
-          <button type="button" class="btn-sm btn-save" onclick="addCatalogItem()">+ Tambahkan ke Katalog</button>
-        </div>
+    const DEFAULT_CATALOG = [
+      { code: "SES-01", category: "Box Seserahan", name: "Clasic Gold", price: 40000, stock: 2, status: "active", image: "https://vaanyaroyal-lab.github.io/booking/clasic.jpg" },
+      { code: "SES-02", category: "Box Seserahan", name: "White Tray", price: 35000, stock: 2, status: "active", image: "https://vaanyaroyal-lab.github.io/booking/white.jpg" },
+      { code: "SES-03", category: "Box Seserahan", name: "Rustic Box", price: 45000, stock: 2, status: "active", image: "https://vaanyaroyal-lab.github.io/booking/Rustic.jpg" },
+      { code: "SES-04", category: "Box Seserahan", name: "Cristal Tray", price: 50000, stock: 2, status: "active", image: "https://vaanyaroyal-lab.github.io/booking/cristal.jpg" },
+      { code: "MBL-01", category: "Dekor Bunga Mobil", name: "Paket Sweet Blossom", price: 350000, stock: 2, status: "active", image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'><rect width='100%' height='100%' fill='%23fce7f3'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='bold' fill='%239d174d'>Sweet Blossom</text></svg>" },
+      { code: "MBL-02", category: "Dekor Bunga Mobil", name: "Paket Romantic Charm", price: 450000, stock: 2, status: "active", image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'><rect width='100%' height='100%' fill='%23dcfce7'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='bold' fill='%2314532d'>Romantic Charm</text></svg>" },
+      { code: "MBL-03", category: "Dekor Bunga Mobil", name: "Paket Royal Elegance", price: 600000, stock: 1, status: "active", image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'><rect width='100%' height='100%' fill='%23fef3c7'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='bold' fill='%23b45309'>Royal Elegance</text></svg>" },
+      { code: "PPN-01", category: "Papan Bunga", name: "Papan Karangan Bunga", price: 0, stock: 0, status: "coming_soon", image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='bold' fill='%23475569'>Coming Soon</text></svg>" }
+    ];
 
-        <div class="card">
-          <div class="step-title">📦 Update Stok, Harga & Gambar Katalog</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Ubah angka stok, harga, atau unggah foto asli produk pada masing-masing baris, lalu klik <strong>Simpan</strong>.</p>
-          <div id="adminCatalogList"></div>
-        </div>
-      </div>
-
-      <!-- SUB: ORDERS -->
-      <div id="adminOrderPanel" class="hidden">
-        <div class="card">
-          <div class="step-title">📋 Daftar Pesanan Masuk & Tagihan Pelunasan</div>
-          <div id="adminOrderList"></div>
-        </div>
-      </div>
-
-      <!-- SUB: CLOUD & LIBUR -->
-      <div id="adminCloudPanel" class="hidden">
-        <div class="card">
-          <div class="step-title">☁️ Sinkronisasi Google Sheets (Google Apps Script)</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tempel URL Web App dari Google Apps Script Anda agar stok, foto, dan pesanan tersinkronisasi otomatis lintas perangkat.</p>
-          <div class="form-group">
-            <label>URL Google Apps Script Web App</label>
-            <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-sm btn-save" onclick="saveGasUrl()">Simpan & Sinkronkan Sekarang</button>
-            <button type="button" class="btn-sm" style="background:#e2e8f0;" onclick="pullFromCloud()">Tarik Data Terbaru</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="step-title">🚫 Atur Tanggal Libur / Tutup Toko</div>
-          <div style="display:flex;gap:8px;max-width:360px;margin-bottom:10px;">
-            <input type="date" id="holidayInput" />
-            <button type="button" class="btn-sm btn-del" onclick="addHoliday()">Tutup Tanggal</button>
-          </div>
-          <div id="holidayList" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast hidden"></div>
-
-<script>
-const ADMIN_WA = "6282216250688";
-const DEFAULT_PIN = "21222324";
-
-function makeSvgImg(title, subtitle, bg1, bg2, icon) {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='280' viewBox='0 0 400 280'>
-    <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${bg1}'/><stop offset='100%' stop-color='${bg2}'/></linearGradient></defs>
-    <rect width='400' height='280' fill='url(#g)'/>
-    <circle cx='200' cy='105' r='46' fill='rgba(255,255,255,0.22)'/>
-    <text x='200' y='118' font-size='38' text-anchor='middle' fill='#fff'>${icon}</text>
-    <text x='200' y='182' font-family='sans-serif' font-size='20' font-weight='bold' text-anchor='middle' fill='#fff'>${title}</text>
-    <text x='200' y='208' font-family='sans-serif' font-size='13' text-anchor='middle' fill='rgba(255,255,255,0.88)'>${subtitle}</text>
-  </svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
-
-const DEFAULT_CATALOG = [
-  { code: "CAT-566", category: "Box Seserahan", name: "Clasic Gold", price: 40000, stock: 1, status: "aktif", image: makeSvgImg("Clasic Gold", "Box Akrilik & Alas Emas", "#92400e", "#d97706", "👑") },
-  { code: "CAT-2177", category: "Box Seserahan", name: "White Tray", price: 45000, stock: 1, status: "aktif", image: makeSvgImg("White Tray", "Nampan Putih Bunga Merah", "#9f1239", "#e11d48", "🌹") },
-  { code: "CAT-7306", category: "Box Seserahan", name: "Rustic Box", price: 35000, stock: 1, status: "aktif", image: makeSvgImg("Rustic Box", "Box Kayu Natural & Akrilik", "#3f6212", "#65a30d", "🌿") },
-  { code: "CAT-2500", category: "Box Seserahan", name: "Cristal Tray", price: 50000, stock: 1, status: "aktif", image: makeSvgImg("Cristal Tray", "Tray Kristal Elegan", "#065f46", "#059669", "💎") },
-  { code: "CAT-123", category: "Dekor Bunga Mobil", name: "Paket Sweet Blossom", price: 200000, stock: 3, status: "aktif", image: makeSvgImg("Sweet Blossom", "Dekor Kap Depan & Pintu", "#881337", "#be123c", "🚗") },
-  { code: "CAT-8930", category: "Dekor Bunga Mobil", name: "Paket Romantic Charm", price: 250000, stock: 3, status: "aktif", image: makeSvgImg("Romantic Charm", "Rangkaian Bunga Kap Penuh", "#1e3a8a", "#2563eb", "💐") },
-  { code: "CAT-1798", category: "Dekor Bunga Mobil", name: "Paket Royal Elegance", price: 550000, stock: 3, status: "aktif", image: makeSvgImg("Royal Elegance", "Paket Komplit Premium", "#14532d", "#16a34a", "✨") },
-  { code: "CAT-PAPAN", category: "Papan Bunga", name: "Papan Karangan Bunga", price: 0, stock: 0, status: "coming_soon", image: makeSvgImg("Coming Soon", "Segera Hadir di VA Anya", "#334155", "#64748b", "🎀") }
-];
-
-let state = {
-  catalog: JSON.parse(localStorage.getItem("va_catalog") || "null") || DEFAULT_CATALOG,
-  bookings: JSON.parse(localStorage.getItem("va_bookings") || "[]"),
-  holidays: JSON.parse(localStorage.getItem("va_holidays") || "[]"),
-  gasUrl: localStorage.getItem("va_gas_url") || "https://script.google.com/macros/s/AKfycbwWHjfPqlfpo8yNMZz3LzCYnf8Yr0o7X6oiVydRJg-Hj6XhKXIwRAs4zqplGm7zyO4/exec",
-  activeCategory: "Semua",
-  selectedCode: "CAT-566",
-  pickedDate: "",
-  qty: 1,
-  calYear: new Date().getFullYear(),
-  calMonth: new Date().getMonth()
-};
-
-function saveLocal() {
-  localStorage.setItem("va_catalog", JSON.stringify(state.catalog));
-  localStorage.setItem("va_bookings", JSON.stringify(state.bookings));
-  localStorage.setItem("va_holidays", JSON.stringify(state.holidays));
-  localStorage.setItem("va_gas_url", state.gasUrl);
-}
-
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.remove("hidden");
-  setTimeout(() => t.classList.add("hidden"), 2800);
-}
-
-function rp(n) {
-  return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
-}
-
-function switchMainTab(tab) {
-  document.getElementById("clientView").classList.toggle("hidden", tab !== "client");
-  document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
-  document.getElementById("tabClientBtn").classList.toggle("active", tab === "client");
-  document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
-  if (tab === "admin") renderAdminAll();
-}
-
-function getBookedCountOnDate(dateStr, code) {
-  if (!dateStr) return 0;
-  return state.bookings
-    .filter(b => b.date === dateStr && b.code === code && b.status !== "Ditolak")
-    .reduce((sum, b) => sum + (Number(b.qty) || 1), 0);
-}
-
-function getRemainingStock(code, dateStr) {
-  const item = state.catalog.find(c => c.code === code);
-  if (!item || item.status === "coming_soon") return 0;
-  const total = Number(item.stock) || 0;
-  const used = dateStr ? getBookedCountOnDate(dateStr, code) : 0;
-  return Math.max(0, total - used);
-}
-
-function renderCatalog() {
-  const cats = ["Semua", "Box Seserahan", "Dekor Bunga Mobil", "Papan Bunga"];
-  document.getElementById("catBar").innerHTML = cats.map(c =>
-    `<button type="button" class="cat-pill ${state.activeCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
-  ).join("");
-
-  const filtered = state.activeCategory === "Semua"
-    ? state.catalog
-    : state.catalog.filter(i => i.category === state.activeCategory);
-
-  document.getElementById("catalogGrid").innerHTML = filtered.map(item => {
-    const isSoon = item.status === "coming_soon";
-    const rem = getRemainingStock(item.code, state.pickedDate);
-    const isSel = state.selectedCode === item.code && !isSoon;
-    const stockLabel = isSoon ? "Coming Soon" : (rem > 0 ? `Sisa ${rem} Unit` : "Habis");
-    return `
-      <div class="item-card ${isSel ? 'selected' : ''} ${isSoon || rem === 0 ? 'disabled' : ''}" onclick="selectCatalogItem('${item.code}')">
-        <div class="item-img-wrap">
-          <img src="${item.image}" alt="${item.name}" />
-          <span class="item-tag">${item.category}</span>
-        </div>
-        <div class="item-body">
-          <div>
-            <div class="item-code">${item.code}</div>
-            <div class="item-name">${item.name}</div>
-          </div>
-          <div class="item-meta">
-            <span class="item-price">${isSoon ? 'Segera Hadir' : rp(item.price)}</span>
-            <span class="item-stock ${isSoon || rem === 0 ? 'out' : ''}">${stockLabel}</span>
-          </div>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-function setCategory(cat) {
-  state.activeCategory = cat;
-  renderCatalog();
-}
-
-function selectCatalogItem(code) {
-  const item = state.catalog.find(c => c.code === code);
-  if (!item || item.status === "coming_soon") {
-    showToast("Layanan Papan Karangan Bunga segera hadir!");
-    return;
-  }
-  const rem = getRemainingStock(code, state.pickedDate);
-  if (rem <= 0) {
-    showToast("Stok item ini habis pada tanggal terpilih.");
-    return;
-  }
-  state.selectedCode = code;
-  if (state.qty > rem) state.qty = rem;
-  if (state.qty < 1) state.qty = 1;
-  renderCatalog();
-  renderCalendar();
-  recalculateSummary();
-}
-
-function changeMonth(delta) {
-  state.calMonth += delta;
-  if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-  renderCalendar();
-}
-
-function parseAnyDate(v) {
-  if (!v) return "";
-  const s = String(v).trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const d = new Date(s);
-  if (!isNaN(d.getTime())) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-  return s.slice(0, 10);
-}
-
-function renderCalendar() {
-  const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-  document.getElementById("calMonthLabel").textContent = `${months[state.calMonth]} ${state.calYear}`;
-  const days = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
-  let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join("");
-  const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
-  const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
-  const item = state.catalog.find(c => c.code === state.selectedCode);
-
-  for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
-  for (let d = 1; d <= totalDays; d++) {
-    const dateStr = `${state.calYear}-${String(state.calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isHol = state.holidays.some(h => parseAnyDate(h) === dateStr);
-    const dayBookings = state.bookings.filter(b => b.status !== "Ditolak" && parseAnyDate(b.eventDate) === dateStr);
-    const itemBooked = item ? dayBookings.filter(b => b.code === item.code).reduce((s, b) => s + Number(b.qty || 1), 0) : 0;
-    const rem = item ? Math.max(0, Number(item.stock) - itemBooked) : Math.max(0, 10 - dayBookings.reduce((s, b) => s + Number(b.qty || 1), 0));
-    let cls = "cal-cell";
-    if (isHol || (item && rem <= 0) || (!item && dayBookings.length >= 5)) cls += " full";
-    else if ((item && rem < Number(item.stock)) || (!item && dayBookings.length > 0)) cls += " limited";
-    if (state.pickedDate === dateStr) cls += " selected";
-    const bgStyle = cls.includes("full") ? "background:#fee2e2;color:#991b1b;border-color:#fca5a5;font-weight:700;" : (cls.includes("limited") ? "background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700;" : "");
-    html += `<div class="${cls}" style="${bgStyle}" onclick="pickDate('${dateStr}', ${cls.includes('full')})">${d}</div>`;
-
-  }
-  document.getElementById("calGrid").innerHTML = html;
-}
-
-
-function pickDate(dateStr, blocked) {
-  if (blocked) {
-    showToast("Tanggal libur atau stok sudah penuh.");
-    return;
-  }
-  state.pickedDate = dateStr;
-  document.getElementById("pickedDateDisplay").value = dateStr;
-  const dt = new Date(dateStr);
-  dt.setDate(dt.getDate() + 2);
-  document.getElementById("returnDateInput").value = dt.toISOString().split("T")[0];
-
-  const rem = getRemainingStock(state.selectedCode, dateStr);
-  if (state.qty > rem) state.qty = Math.max(1, rem);
-  renderCatalog();
-  renderCalendar();
-  recalculateSummary();
-}
-
-function updateQty(delta) {
-  const rem = getRemainingStock(state.selectedCode, state.pickedDate);
-  const next = state.qty + delta;
-  if (next < 1) return;
-  if (next > rem) {
-    showToast(`Maksimal stok tersedia: ${rem} unit.`);
-    return;
-  }
-  state.qty = next;
-  recalculateSummary();
-}
-
-function recalculateSummary() {
-  const item = state.catalog.find(c => c.code === state.selectedCode);
-  const rem = getRemainingStock(state.selectedCode, state.pickedDate);
-  document.getElementById("qtyDisplay").textContent = state.qty;
-  document.getElementById("availInfo").textContent = item ? `Tersedia maksimal ${rem} unit` : "-";
-
-  if (!item) return;
-  const subtotal = item.price * state.qty;
-  const isSeserahan = item.category === "Box Seserahan";
-  const deposit = isSeserahan ? (100000 * state.qty) : 0;
-  const total = subtotal + deposit;
-  const dp = Math.round(total * 0.4);
-
-  document.getElementById("sumItemName").textContent = `${item.name} (${item.code})`;
-  document.getElementById("sumUnitCalc").textContent = `${rp(item.price)} × ${state.qty} unit`;
-  document.getElementById("sumSubtotal").textContent = rp(subtotal);
-  document.getElementById("depositRow").classList.toggle("hidden", !isSeserahan);
-  document.getElementById("sumDeposit").textContent = rp(deposit);
-  document.getElementById("sumTotal").textContent = rp(total);
-  document.getElementById("sumDp").textContent = rp(dp);
-
-  if (state.pickedDate) {
-    const due = new Date(state.pickedDate);
-    due.setDate(due.getDate() - 3);
-    document.getElementById("sumDueDate").textContent = due.toISOString().split("T")[0];
-  } else {
-    document.getElementById("sumDueDate").textContent = "H-3 sebelum tanggal acara";
-  }
-}
-
-function copyText(txt) {
-  navigator.clipboard.writeText(txt);
-  showToast("Nomor rekening berhasil disalin: " + txt);
-}
-
-function submitBooking() {
-  const name = document.getElementById("custName").value.trim();
-  const wa = document.getElementById("custWa").value.trim();
-  const note = document.getElementById("custNote").value.trim();
-  const retDate = document.getElementById("returnDateInput").value;
-  const item = state.catalog.find(c => c.code === state.selectedCode);
-
-  if (!item || !state.pickedDate || !name || !wa) {
-    showToast("Mohon lengkapi pilihan paket, tanggal acara, nama, dan nomor WA.");
-    return;
-  }
-  const rem = getRemainingStock(item.code, state.pickedDate);
-  if (state.qty > rem) {
-    showToast("Maaf, sisa stok pada tanggal ini tidak mencukupi.");
-    return;
-  }
-
-  const subtotal = item.price * state.qty;
-  const deposit = item.category === "Box Seserahan" ? 100000 * state.qty : 0;
-  const total = subtotal + deposit;
-  const dp = Math.round(total * 0.4);
-  const id = "VA-" + Date.now().toString().slice(-6);
-
-  const newBooking = {
-    id, date: state.pickedDate, returnDate: retDate, code: item.code,
-    itemName: item.name, category: item.category, qty: state.qty,
-    unitPrice: item.price, subtotal, deposit, total, dp,
-    custName: name, custWa: wa, note, status: "Menunggu DP"
-  };
-
-  state.bookings.unshift(newBooking);
-  saveLocal();
-  syncToCloud("addBooking", newBooking);
-  renderCatalog();
-  renderCalendar();
-
-  const msg = `Halo *VA Anya Royal Florist*, saya ingin konfirmasi booking:%0A%0A` +
-    `• *ID Booking:* ${id}%0A` +
-    `• *Nama:* ${name}%0A` +
-    `• *Paket:* ${item.name} (${item.code})%0A` +
-    `• *Jumlah:* ${state.qty} unit × ${rp(item.price)}%0A` +
-    `• *Tgl Acara:* ${state.pickedDate} (Kembali: ${retDate || '-'})%0A` +
-    (deposit > 0 ? `• *Jaminan Box (Kembali):* ${rp(deposit)}%0A` : ``) +
-    `• *Total Tagihan:* ${rp(total)}%0A` +
-    `• *Transfer DP Min. 40%:* *${rp(dp)}*%0A` +
-    `• *Catatan:* ${note || '-'}%0A%0A` +
-    `Berikut saya lampirkan bukti transfer DP-nya ya Kak 🙏`;
-
-  window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, "_blank");
-  showToast("Booking tercatat! Mengarahkan ke WhatsApp Admin...");
-}
-
-/* ================= ADMIN FUNCTIONS ================= */
-function loginAdmin() {
-  const pin = document.getElementById("adminPinInput").value;
-  if (pin === DEFAULT_PIN) {
-    document.getElementById("adminLoginBox").classList.add("hidden");
-    document.getElementById("adminDashboard").classList.remove("hidden");
-    renderAdminAll();
-  } else {
-    showToast("PIN Admin salah!");
-  }
-}
-
-function switchAdminSub(sub) {
-  document.getElementById("adminStockPanel").classList.toggle("hidden", sub !== "stock");
-  document.getElementById("adminOrderPanel").classList.toggle("hidden", sub !== "orders");
-  document.getElementById("adminCloudPanel").classList.toggle("hidden", sub !== "cloud");
-  document.getElementById("subStockBtn").classList.toggle("active", sub === "stock");
-  document.getElementById("subOrderBtn").classList.toggle("active", sub === "orders");
-  document.getElementById("subCloudBtn").classList.toggle("active", sub === "cloud");
-}
-
-function resizeImageToBase64(file, callback) {
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement("canvas");
-      const maxW = 480;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      callback(canvas.toDataURL("image/jpeg", 0.78));
+    const now = new Date();
+    const state = {
+      gasUrl: localStorage.getItem("va_gas_url") || DEFAULT_GAS_URL,
+      catalog: JSON.parse(localStorage.getItem("va_catalog") || "null") || DEFAULT_CATALOG,
+      bookings: JSON.parse(localStorage.getItem("va_bookings") || "[]"),
+      holidays: JSON.parse(localStorage.getItem("va_holidays") || "[]"),
+      activeCategory: "Semua",
+      selectedCode: "SES-01",
+      calMonth: now.getMonth(),
+      calYear: now.getFullYear(),
+      pickedDate: "",
+      qty: 1
     };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
 
-function handleAdminRowImage(code, inputEl) {
-  if (!inputEl.files || !inputEl.files[0]) return;
-  resizeImageToBase64(inputEl.files[0], (base64) => {
-    const idx = state.catalog.findIndex(c => c.code === code);
-    if (idx !== -1) {
-      state.catalog[idx].image = base64;
-      saveLocal();
-      renderCatalog();
-      renderAdminCatalog();
-      syncToCloud("updateCatalog", state.catalog[idx]);
-      showToast("Foto produk berhasil diperbarui!");
+    function parseAnyDate(v) {
+      if (!v) return "";
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      return s.slice(0, 10);
     }
-  });
-}
 
-function saveAdminRow(code) {
-  const idx = state.catalog.findIndex(c => c.code === code);
-  if (idx === -1) return;
-  const newPrice = Number(document.getElementById(`adm_price_${code}`).value) || 0;
-  const newStock = Number(document.getElementById(`adm_stock_${code}`).value) || 0;
-  state.catalog[idx].price = newPrice;
-  state.catalog[idx].stock = newStock;
-  if (newStock > 0 && state.catalog[idx].status === "coming_soon") {
-    state.catalog[idx].status = "aktif";
-  }
-  saveLocal();
-  renderCatalog();
-  renderCalendar();
-  recalculateSummary();
-  syncToCloud("updateCatalog", state.catalog[idx]);
-  showToast(`Stok & harga ${state.catalog[idx].name} tersimpan!`);
-}
+    function saveLocal() {
+      localStorage.setItem("va_catalog", JSON.stringify(state.catalog));
+      localStorage.setItem("va_bookings", JSON.stringify(state.bookings));
+      localStorage.setItem("va_holidays", JSON.stringify(state.holidays));
+    }
 
-function addCatalogItem() {
-  const code = document.getElementById("newCode").value.trim() || ("CAT-" + Math.floor(100 + Math.random()*900));
-  const category = document.getElementById("newCat").value;
-  const name = document.getElementById("newName").value.trim();
-  const price = Number(document.getElementById("newPrice").value) || 0;
-  const stock = Number(document.getElementById("newStock").value) || 1;
-  const fileInput = document.getElementById("newImgFile");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
 
-  if (!name) {
-    showToast("Nama paket wajib diisi.");
-    return;
-  }
+    function rp(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
 
-  const finalizeAdd = (imgData) => {
-    const item = { code, category, name, price, stock, status: "aktif", image: imgData };
-    state.catalog.push(item);
-    saveLocal();
-    renderCatalog();
-    renderAdminCatalog();
-    syncToCloud("updateCatalog", item);
-    document.getElementById("newCode").value = "";
-    document.getElementById("newName").value = "";
-    document.getElementById("newPrice").value = "";
-    fileInput.value = "";
-    showToast("Produk baru berhasil ditambahkan ke katalog!");
-  };
+    function getBookedCountOnDate(dateStr, code) {
+      return state.bookings
+        .filter(b => parseAnyDate(b.date || b.eventDate) === dateStr && b.code === code && b.status !== "Ditolak")
+        .reduce((sum, b) => sum + (Number(b.qty) || 1), 0);
+    }
 
-  if (fileInput.files && fileInput.files[0]) {
-    resizeImageToBase64(fileInput.files[0], finalizeAdd);
-  } else {
-    finalizeAdd(makeSvgImg(name, category, "#14532d", "#15803d", "💐"));
-  }
-}
+    function getRemainingStock(code, dateStr) {
+      const item = state.catalog.find(c => c.code === code);
+      if (!item || item.status === "coming_soon") return 0;
+      const total = Number(item.stock) || 0;
+      const used = dateStr ? getBookedCountOnDate(dateStr, code) : 0;
+      return Math.max(0, total - used);
+    }
 
-function renderAdminCatalog() {
-  document.getElementById("adminCatalogList").innerHTML = state.catalog.map(item => `
-    <div class="admin-item-row">
-      <img src="${item.image}" class="admin-thumb" alt="${item.name}" />
-      <div>
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">${item.code} • ${item.category}</div>
-        <strong style="font-size:14px;">${item.name}</strong>
-        <div style="margin-top:5px;">
-          <label style="display:inline-block;background:#f1f5f9;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px;">
-            📷 Ganti Foto <input type="file" accept="image/*" style="display:none" onchange="handleAdminRowImage('${item.code}', this)" />
-          </label>
-        </div>
-      </div>
-      <div>
-        <label>Harga (Rp)</label>
-        <input type="number" id="adm_price_${item.code}" value="${item.price}" />
-      </div>
-      <div>
-        <label>Stok Unit</label>
-        <input type="number" id="adm_stock_${item.code}" value="${item.stock}" min="0" />
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn-sm btn-save" onclick="saveAdminRow('${item.code}')">Simpan</button>
-      </div>
-    </div>
-  `).join("");
-}
+    function renderCatalog() {
+      const cats = ["Semua", "Box Seserahan", "Dekor Bunga Mobil", "Papan Bunga"];
+      document.getElementById("catBar").innerHTML = cats.map(c =>
+        `<button type="button" class="cat-pill ${state.activeCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join("");
 
-function renderAdminOrders() {
-  document.getElementById("orderCountBadge").textContent = state.bookings.length;
-  if (state.bookings.length === 0) {
-    document.getElementById("adminOrderList").innerHTML = `<p style="font-size:13px;color:var(--muted);">Belum ada pesanan masuk.</p>`;
-    return;
-  }
-  document.getElementById("adminOrderList").innerHTML = state.bookings.map((b, i) => {
-    const stCls = b.status === "Lunas" ? "st-lunas" : (b.status === "DP Diterima" ? "st-dp" : "st-pending");
-    const sisa = b.status === "Lunas" ? 0 : (b.status === "DP Diterima" ? (b.total - b.dp) : b.total);
-    return `
-      <div class="booking-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong>${b.id} — ${b.custName} (${b.custWa})</strong>
-          <span class="badge-status ${stCls}">${b.status}</span>
-        </div>
-        <div style="font-size:13px;color:#334155;">
-          Paket: <strong>${b.itemName}</strong> (${b.qty} unit) • Tgl Acara: <strong>${b.date}</strong><br/>
-          Total: <strong>${rp(b.total)}</strong> • DP 40%: ${rp(b.dp)} • Sisa Tagihan: <strong style="color:var(--danger)">${rp(sisa)}</strong><br/>
-          Catatan: <em>${b.note || '-'}</em>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button type="button" class="btn-sm" style="background:#dbeafe;color:#1d4ed8;" onclick="setOrderStatus(${i}, 'DP Diterima')">✔ Konfirmasi DP</button>
-          <button type="button" class="btn-sm btn-save" onclick="setOrderStatus(${i}, 'Lunas')">✔ Tandai Lunas</button>
-          <button type="button" class="btn-sm btn-wa" onclick="remindWa(${i})">📲 Tagih Pelunasan WA</button>
-          <button type="button" class="btn-sm btn-del" onclick="setOrderStatus(${i}, 'Ditolak')">Tolak</button>
-        </div>
-      </div>`;
-  }).join("");
-}
+      const filtered = state.activeCategory === "Semua"
+        ? state.catalog
+        : state.catalog.filter(i => i.category === state.activeCategory);
 
-function setOrderStatus(idx, status) {
-  state.bookings[idx].status = status;
-  saveLocal();
-  renderAdminOrders();
-  renderCatalog();
-  renderCalendar();
-  syncToCloud("updateBookingStatus", { id: state.bookings[idx].id, status });
-  showToast("Status booking diperbarui: " + status);
-}
+      document.getElementById("catalogGrid").innerHTML = filtered.map(item => {
+        const isComing = item.status === "coming_soon";
+        const rem = getRemainingStock(item.code, state.pickedDate);
+        const isOut = !isComing && rem <= 0;
+        const selected = state.selectedCode === item.code;
+        return `
+          <div class="item-card ${selected ? 'selected' : ''} ${(isComing || isOut) ? 'disabled' : ''}" onclick="selectItem('${item.code}')">
+            <div class="item-img-wrap">
+              <img src="${item.image}" alt="${item.name}" />
+              <span class="item-tag">${item.category}</span>
+            </div>
+            <div class="item-body">
+              <div>
+                <div class="item-code">${item.code}</div>
+                <div class="item-name">${item.name}</div>
+              </div>
+              <div class="item-meta">
+                <span class="item-price">${isComing ? 'Coming Soon' : rp(item.price)}</span>
+                <span class="item-stock ${(isComing || isOut) ? 'out' : ''}">
+                  ${isComing ? 'Segera Hadir' : (isOut ? 'Habis' : 'Sisa: ' + rem)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
-function remindWa(idx) {
-  const b = state.bookings[idx];
-  const sisa = b.total - b.dp;
-  const waNum = b.custWa.replace(/^0/, "62").replace(/[^0-9]/g, "");
-  const text = `Halo Kak *${b.custName}*, ini pengingat dari *VA Anya Royal Florist* untuk pesanan *${b.itemName}* (${b.qty} unit) pada tanggal *${b.date}*. Sisa pelunasan sebesar *${rp(sisa)}* jatuh tempo maksimal H-3 ya Kak. Terima kasih 🙏`;
-  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(text)}`, "_blank");
-}
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      renderCatalog();
+    }
 
-function addHoliday() {
-  const d = document.getElementById("holidayInput").value;
-  if (!d) return;
-  if (!state.holidays.includes(d)) state.holidays.push(d);
-  saveLocal();
-  renderHolidays();
-  renderCalendar();
-  syncToCloud("syncHolidays", { holidays: state.holidays });
-  showToast("Tanggal libur ditambahkan.");
-}
-
-function removeHoliday(d) {
-  state.holidays = state.holidays.filter(h => h !== d);
-  saveLocal();
-  renderHolidays();
-  renderCalendar();
-  syncToCloud("syncHolidays", { holidays: state.holidays });
-}
-
-function renderHolidays() {
-  document.getElementById("holidayList").innerHTML = state.holidays.map(d =>
-    `<span class="badge-status st-pending" style="cursor:pointer;" onclick="removeHoliday('${d}')">${d} ✕</span>`
-  ).join("");
-}
-
-function saveGasUrl() {
-  state.gasUrl = document.getElementById("gasUrlInput").value.trim();
-  saveLocal();
-  pullFromCloud();
-}
-
-function syncToCloud(action, payload) {
-  if (!state.gasUrl) return;
-  fetch(state.gasUrl, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, payload })
-  }).catch(() => {});
-}
-
-function pullFromCloud() {
-  if (!state.gasUrl) {
-    showToast("URL Google Apps Script belum diisi.");
-    return;
-  }
-  document.getElementById("syncStatus").textContent = "Menyinkronkan dengan Google Sheets...";
-  fetch(state.gasUrl)
-    .then(r => r.json())
-    .then(data => {
-      if (data.catalog && data.catalog.length) state.catalog = data.catalog;
-           const normDate = (v) => (typeof v === "string" && v.includes("GMT")) ? new Date(v).toLocaleDateString("en-CA") : String(v || "").slice(0, 10);
-     if (data.bookings) state.bookings = data.bookings.map(b => ({ ...b, eventDate: normDate(b.eventDate), returnDate: normDate(b.returnDate) }));
-     if (data.holidays) state.holidays = data.holidays.map(h => normDate(h));
-      saveLocal();
+    function selectItem(code) {
+      const item = state.catalog.find(c => c.code === code);
+      if (!item || item.status === "coming_soon") {
+        showToast("Paket ini masih Coming Soon.");
+        return;
+      }
+      state.selectedCode = code;
+      state.qty = 1;
       renderCatalog();
       renderCalendar();
+      updateSummary();
+    }
+
+    function renderCalendar() {
+      const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      document.getElementById("calMonthLabel").textContent = `${months[state.calMonth]} ${state.calYear}`;
+      const days = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+      let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join("");
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const totalDays = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const item = state.catalog.find(c => c.code === state.selectedCode);
+
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const dateStr = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isHol = state.holidays.some(h => parseAnyDate(h) === dateStr);
+        const dayBookings = state.bookings.filter(b => b.status !== "Ditolak" && parseAnyDate(b.date || b.eventDate) === dateStr);
+        const rem = item ? getRemainingStock(item.code, dateStr) : Math.max(0, 10 - dayBookings.reduce((s, b) => s + Number(b.qty || 1), 0));
+
+        let cls = "cal-cell";
+        if (isHol || (item && rem <= 0) || (!item && dayBookings.length >= 5)) cls += " full";
+        else if ((item && rem < Number(item.stock)) || (!item && dayBookings.length > 0)) cls += " limited";
+        if (state.pickedDate === dateStr) cls += " picked";
+
+        html += `<div class="${cls}" onclick="pickDate('${dateStr}', ${cls.includes('full')})">${d}</div>`;
+      }
+      document.getElementById("calGrid").innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    }
+
+    function pickDate(dateStr, blocked) {
+      if (blocked) {
+        showToast("Tanggal tersebut libur atau kuota paket sudah penuh.");
+        return;
+      }
+      state.pickedDate = dateStr;
+      document.getElementById("pickedDateInput").value = dateStr;
+
+      const d = new Date(dateStr + "T00:00:00");
+      d.setDate(d.getDate() + 2);
+      document.getElementById("returnDateInput").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+      const maxAvail = getRemainingStock(state.selectedCode, dateStr);
+      if (state.qty > maxAvail) state.qty = Math.max(1, maxAvail);
+
+      renderCalendar();
+      renderCatalog();
+      updateSummary();
+    }
+
+    function changeQty(delta) {
+      const item = state.catalog.find(c => c.code === state.selectedCode);
+      if (!item) return;
+      const maxAvail = getRemainingStock(item.code, state.pickedDate) || 1;
+      const next = state.qty + delta;
+      if (next < 1) return;
+      if (next > maxAvail) {
+        showToast(`Maksimal tersedia ${maxAvail} unit pada tanggal ini.`);
+        return;
+      }
+      state.qty = next;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const item = state.catalog.find(c => c.code === state.selectedCode);
+      document.getElementById("qtyVal").textContent = state.qty;
+      if (!item) return;
+
+      const maxAvail = getRemainingStock(item.code, state.pickedDate);
+      document.getElementById("qtyHintLabel").textContent = `Jumlah Pesanan (Unit) — Tersedia maksimal ${maxAvail} unit`;
+
+      const subtotal = Number(item.price) * state.qty;
+      const deposit = item.category === "Box Seserahan" ? 100000 * state.qty : 0;
+      const total = subtotal + deposit;
+      const dp = Math.ceil(total * 0.4);
+
+      document.getElementById("sumItemName").textContent = `${item.name} (${item.category})`;
+      document.getElementById("sumUnitCalc").textContent = `${rp(item.price)} × ${state.qty} unit`;
+      document.getElementById("sumSubtotal").textContent = rp(subtotal);
+      document.getElementById("sumDeposit").textContent = rp(deposit);
+      document.getElementById("sumTotal").textContent = rp(total);
+      document.getElementById("sumDp").textContent = rp(dp);
+
+      if (state.pickedDate) {
+        const due = new Date(state.pickedDate + "T00:00:00");
+        due.setDate(due.getDate() - 3);
+        document.getElementById("sumDueDate").textContent = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')} (H-3)`;
+      } else {
+        document.getElementById("sumDueDate").textContent = "-";
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      showToast("Nomor rekening disalin: " + txt);
+    }
+
+    function submitBooking() {
+      const item = state.catalog.find(c => c.code === state.selectedCode);
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+      const returnDate = document.getElementById("returnDateInput").value;
+
+      if (!item) return showToast("Pilih paket terlebih dahulu.");
+      if (!state.pickedDate) return showToast("Pilih tanggal acara pada kalender.");
+      if (!name || !phone) return showToast("Isi nama lengkap dan nomor WhatsApp aktif.");
+
+      const subtotal = Number(item.price) * state.qty;
+      const deposit = item.category === "Box Seserahan" ? 100000 * state.qty : 0;
+      const total = subtotal + deposit;
+      const dp = Math.ceil(total * 0.4);
+
+      const booking = {
+        id: "VA-" + Date.now().toString().slice(-6),
+        date: state.pickedDate,
+        returnDate: returnDate,
+        code: item.code,
+        itemName: item.name,
+        category: item.category,
+        qty: state.qty,
+        name: name,
+        phone: phone,
+        note: note,
+        subtotal: subtotal,
+        deposit: deposit,
+        total: total,
+        dp: dp,
+        status: "Menunggu DP"
+      };
+
+      state.bookings.unshift(booking);
+      saveLocal();
+      pushToCloud({ action: "addBooking", booking: booking });
+      renderCalendar();
+      renderCatalog();
+
+      const waMsg = `Halo Admin *VA Anya Royal Florist*, saya ingin konfirmasi booking:\n\n` +
+        `• ID Booking: *${booking.id}*\n` +
+        `• Nama: *${booking.name}*\n` +
+        `• Paket: *${booking.itemName}* (${booking.qty} unit)\n` +
+        `• Tgl Acara/Ambil: *${booking.date}*\n` +
+        `• Tgl Kembali: *${booking.returnDate || '-'}*\n` +
+        `• Subtotal: ${rp(booking.subtotal)}\n` +
+        `• Uang Jaminan Box: ${rp(booking.deposit)}\n` +
+        `• Total Tagihan: *${rp(booking.total)}*\n` +
+        `• Minimal DP (40%): *${rp(booking.dp)}*\n` +
+        `• Catatan: ${booking.note || '-'}\n\n` +
+        `Berikut saya lampirkan bukti transfer DP.`;
+
+      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waMsg)}`, "_blank");
+      showToast("Booking tercatat! Mengarahkan ke WhatsApp Admin...");
+    }
+
+    function switchMainTab(tab) {
+      document.getElementById("bookingView").classList.toggle("hidden", tab !== "booking");
+      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
+      document.getElementById("tabBookingBtn").classList.toggle("active", tab === "booking");
+      document.getElementById("tabAdminBtn").classList.toggle("active", tab === "admin");
+    }
+
+    function loginAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        document.getElementById("adminLoginCard").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("gasUrlInput").value = state.gasUrl;
+        renderAdminAll();
+      } else {
+        showToast("PIN Admin salah!");
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById("admCatalogPanel").classList.toggle("hidden", tab !== "catalog");
+      document.getElementById("admBookingsPanel").classList.toggle("hidden", tab !== "bookings");
+      document.getElementById("admCloudPanel").classList.toggle("hidden", tab !== "cloud");
+      document.getElementById("admTabCatalogBtn").classList.toggle("active", tab === "catalog");
+      document.getElementById("admTabBookingsBtn").classList.toggle("active", tab === "bookings");
+      document.getElementById("admTabCloudBtn").classList.toggle("active", tab === "cloud");
+    }
+
+    function renderAdminAll() {
+      document.getElementById("bookingCountBadge").textContent = state.bookings.length;
+
+      document.getElementById("adminCatalogList").innerHTML = state.catalog.map((item, idx) => `
+        <div class="booking-item" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <img src="${item.image}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
+          <div style="flex:1;min-width:200px;">
+            <strong>${item.code} — ${item.name}</strong> <span style="font-size:11px;color:var(--muted);">(${item.category})</span>
+            <div style="display:grid;grid-template-columns:1fr 90px 1fr;gap:6px;margin-top:6px;">
+              <input type="number" id="admPrice_${idx}" value="${item.price}" placeholder="Harga" />
+              <input type="number" id="admStock_${idx}" value="${item.stock}" placeholder="Stok" />
+              <input type="text" id="admImg_${idx}" value="${item.image}" placeholder="URL Foto" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm btn-ok" onclick="saveCatalogRow(${idx})">Simpan</button>
+            <button type="button" class="btn-sm btn-del" onclick="deleteCatalogRow(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminBookingsList").innerHTML = state.bookings.length === 0
+        ? `<p style="font-size:13px;color:var(--muted);">Belum ada pesanan masuk.</p>`
+        : state.bookings.map((b, idx) => {
+          const stClass = b.status === "Lunas" ? "st-paid" : (b.status === "DP Diterima" ? "st-dp" : (b.status === "Ditolak" ? "st-reject" : "st-wait"));
+          const remPay = Math.max(0, Number(b.total) - Number(b.dp));
+          return `
+            <div class="booking-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                <strong>${b.id} • ${b.name} (${b.phone})</strong>
+                <span class="status-badge ${stClass}">${b.status}</span>
+              </div>
+              <div style="font-size:13px;color:#334155;margin-bottom:8px;">
+                Paket: <strong>${b.itemName}</strong> (${b.qty} unit) • Tgl Acara: <strong>${parseAnyDate(b.date || b.eventDate)}</strong><br/>
+                Total: <strong>${rp(b.total)}</strong> • DP 40%: <strong>${rp(b.dp)}</strong> • Sisa Pelunasan: <strong>${rp(remPay)}</strong><br/>
+                Catatan: ${b.note || '-'}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-sm btn-ok" onclick="updateBookingStatus(${idx}, 'DP Diterima')">✓ Konfirmasi DP</button>
+                <button type="button" class="btn-sm btn-ok" onclick="updateBookingStatus(${idx}, 'Lunas')">✓ Tandai Lunas</button>
+                <button type="button" class="btn-sm btn-warn" onclick="remindWa(${idx})">📲 Pengingat WA</button>
+                <button type="button" class="btn-sm btn-del" onclick="updateBookingStatus(${idx}, 'Ditolak')">✕ Tolak</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      document.getElementById("holidayList").innerHTML = state.holidays.map((h, idx) => `
+        <span class="status-badge st-reject" style="cursor:pointer;" onclick="removeHoliday(${idx})">${parseAnyDate(h)} ✕</span>
+      `).join("");
+    }
+
+    function saveCatalogRow(idx) {
+      state.catalog[idx].price = Number(document.getElementById(`admPrice_${idx}`).value) || 0;
+      state.catalog[idx].stock = Number(document.getElementById(`admStock_${idx}`).value) || 0;
+      state.catalog[idx].image = document.getElementById(`admImg_${idx}`).value.trim() || state.catalog[idx].image;
+      state.catalog[idx].status = state.catalog[idx].stock > 0 ? "active" : state.catalog[idx].status;
+      saveLocal();
+      pushToCloud({ action: "syncCatalog", catalog: state.catalog });
+      renderCatalog();
+      renderCalendar();
+      showToast("Katalog berhasil diperbarui!");
+    }
+
+    function deleteCatalogRow(idx) {
+      if (!confirm("Hapus item ini dari katalog?")) return;
+      state.catalog.splice(idx, 1);
+      saveLocal();
+      pushToCloud({ action: "syncCatalog", catalog: state.catalog });
       renderAdminAll();
-      document.getElementById("syncStatus").textContent = "Tersinkronisasi dengan Google Sheets";
-      showToast("Sinkronisasi Google Sheets berhasil!");
-    })
-    .catch(() => {
-      document.getElementById("syncStatus").textContent = "Mode Lokal (Cek izin akses Web App GAS)";
-    });
-}
+      renderCatalog();
+    }
 
-function renderAdminAll() {
-  document.getElementById("gasUrlInput").value = state.gasUrl;
-  renderAdminCatalog();
-  renderAdminOrders();
-  renderHolidays();
-}
+    function addNewCatalogItem() {
+      const code = document.getElementById("newCode").value.trim();
+      const category = document.getElementById("newCat").value;
+      const name = document.getElementById("newName").value.trim();
+      const price = Number(document.getElementById("newPrice").value) || 0;
+      const stock = Number(document.getElementById("newStock").value) || 1;
+      const imgUrl = document.getElementById("newImgUrl").value.trim();
+      const fileInput = document.getElementById("newImgFile");
 
-// Init
-renderCatalog();
-renderCalendar();
-recalculateSummary();
-if (state.gasUrl) pullFromCloud();
-</script>
+      if (!code || !name) return showToast("Isi kode dan nama produk.");
+
+      const finishAdd = (finalImg) => {
+        state.catalog.push({
+          code, category, name, price, stock,
+          status: "active",
+          image: finalImg || "https://vaanyaroyal-lab.github.io/booking/clasic.jpg"
+        });
+        saveLocal();
+        pushToCloud({ action: "syncCatalog", catalog: state.catalog });
+        renderAdminAll();
+        renderCatalog();
+        showToast("Produk baru berhasil ditambahkan!");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 360;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            finishAdd(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finishAdd(imgUrl);
+      }
+    }
+
+    function updateBookingStatus(idx, status) {
+      state.bookings[idx].status = status;
+      saveLocal();
+      pushToCloud({ action: "updateStatus", id: state.bookings[idx].id, status: status });
+      renderAdminAll();
+      renderCalendar();
+      renderCatalog();
+      showToast("Status diubah menjadi: " + status);
+    }
+
+    function remindWa(idx) {
+      const b = state.bookings[idx];
+      const remPay = Math.max(0, Number(b.total) - Number(b.dp));
+      const phone = b.phone.replace(/^0/, "62").replace(/[^0-9]/g, "");
+      const msg = `Halo Kak *${b.name}*, kami dari *VA Anya Royal Florist* mengingatkan jadwal pesanan:\n\n` +
+        `• ID: *${b.id}*\n` +
+        `• Paket: *${b.itemName}* (${b.qty} unit)\n` +
+        `• Tanggal Acara: *${parseAnyDate(b.date || b.eventDate)}*\n` +
+        `• Sisa Pelunasan: *${rp(remPay)}*\n\n` +
+        `Mohon konfirmasi pelunasan maksimal H-3 / saat pengambilan barang. Terima kasih!`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function addHoliday() {
+      const val = document.getElementById("holidayInput").value;
+      if (!val) return;
+      if (!state.holidays.includes(val)) {
+        state.holidays.push(val);
+        saveLocal();
+        pushToCloud({ action: "syncHolidays", holidays: state.holidays });
+        renderAdminAll();
+        renderCalendar();
+        showToast("Tanggal libur ditambahkan.");
+      }
+    }
+
+    function removeHoliday(idx) {
+      state.holidays.splice(idx, 1);
+      saveLocal();
+      pushToCloud({ action: "syncHolidays", holidays: state.holidays });
+      renderAdminAll();
+      renderCalendar();
+    }
+
+    function saveGasUrl() {
+      state.gasUrl = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem("va_gas_url", state.gasUrl);
+      pullFromCloud();
+    }
+
+    function pushToCloud(payload) {
+      if (!state.gasUrl) return;
+      fetch(state.gasUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function pullFromCloud() {
+      if (!state.gasUrl) {
+        document.getElementById("syncStatus").textContent = "Jadwal & Katalog Aktif (Mode Lokal)";
+        return;
+      }
+      document.getElementById("syncStatus").textContent = "Menyinkronkan dengan Google Sheets...";
+      fetch(state.gasUrl)
+        .then(r => r.json())
+        .then(data => {
+          if (data.catalog && data.catalog.length) state.catalog = data.catalog;
+          if (data.bookings) {
+            state.bookings = data.bookings.map(b => ({
+              ...b,
+              date: parseAnyDate(b.date || b.eventDate),
+              returnDate: parseAnyDate(b.returnDate)
+            }));
+          }
+          if (data.holidays) state.holidays = data.holidays.map(h => parseAnyDate(h));
+          saveLocal();
+          renderCatalog();
+          renderCalendar();
+          renderAdminAll();
+          document.getElementById("syncStatus").textContent = "Tersinkronisasi dengan Google Sheets";
+        })
+        .catch(() => {
+          document.getElementById("syncStatus").textContent = "Jadwal & Katalog Aktif (Offline Cache)";
+        });
+    }
+
+    renderCatalog();
+    renderCalendar();
+    updateSummary();
+    pullFromCloud();
+  </script>
 </body>
 </html>
